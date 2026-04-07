@@ -182,6 +182,8 @@ def update_password(username):
     if "error" in resp:
         return Response(error_message_helper(resp), 401, mimetype="application/json")
     else:
+        if username != resp['sub']:
+            return Response(error_message_helper("Forbidden"), 403, mimetype="application/json")
         if request_data.get('password'):
             if vuln:  # Unauthorized update of password of another user
                 user = User.query.filter_by(username=username).first()
