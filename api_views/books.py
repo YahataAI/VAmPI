@@ -70,3 +70,18 @@ def get_by_title(book_title):
                 return Response(json.dumps(responseObject), 200, mimetype="application/json")
             else:
                 return Response(error_message_helper("Book not found!"), 404, mimetype="application/json")
+
+def get_by_id(book_id):
+    resp = token_validator(request.headers.get('Authorization'))
+    if "error" in resp:
+        return Response(error_message_helper(resp), 401, mimetype="application/json")
+    book = Book.query.filter_by(id=int(book_id)).first()
+    if not book:
+        return Response(error_message_helper("Book not found!"), 404, mimetype="application/json")
+    responseObject = {
+        'id': book.id,
+        'book_title': book.book_title,
+        'secret': book.secret_content,
+        'owner': book.user.username
+    }
+    return Response(json.dumps(responseObject), 200, mimetype="application/json")

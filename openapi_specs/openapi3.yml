@@ -648,3 +648,25 @@ paths:
                   message:
                     type: string
                     example: 'Book not found!'
+  /books/v1/id/{book_id}:
+    get:
+      security:
+        - bearerAuth: [ ]
+      tags:
+        - books
+      summary: Retrieves a book by its id along with its secret
+      operationId: api_views.books.get_by_id
+      parameters:
+        - name: book_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Successfully retrieve book info
+        '401':
+          description: User not authorized
+        '404':
+          description: Book not found
