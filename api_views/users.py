@@ -184,7 +184,7 @@ def update_password(username):
     else:
         if request_data.get('password'):
             if vuln:  # Unauthorized update of password of another user
-                user = User.query.filter_by(username=username).first()
+                user = User.query.filter_by(username=username).filter_by(username=resp['sub']).first()
                 if user:
                     user.password = request_data.get('password')
                     db.session.commit()
