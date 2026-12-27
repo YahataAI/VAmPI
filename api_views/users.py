@@ -43,6 +43,12 @@ def me():
         
 
 def get_by_username(username):
+    resp = token_validator(request.headers.get('Authorization'))
+    if "error" in resp:
+        return Response(error_message_helper(resp), 401, mimetype="application/json")
+    caller = User.query.filter_by(username=resp['sub']).first()
+    if resp['sub'] != username and not (caller and caller.admin):
+        return Response(error_message_helper("Not authorized"), 403, mimetype="application/json")
     if User.get_user(username):
         return Response(str(User.get_user(username)), 200, mimetype="application/json")
     else:
