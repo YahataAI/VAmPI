@@ -16,14 +16,31 @@ def error_message_helper(msg):
         return '{ "status": "fail", "message": "' + msg + '"}'
 
 
+def _current_caller():
+    resp = token_validator(request.headers.get('Authorization'))
+    if "error" in resp:
+        return None, Response(error_message_helper(resp), 401, mimetype="application/json")
+    caller = User.query.filter_by(username=resp['sub']).first()
+    if not caller:
+        return None, Response(error_message_helper("Invalid token. Please log in again."), 401,
+                              mimetype="application/json")
+    return caller, None
+
+
 def get_all_users():
-    return_value = jsonify({'users': User.get_all_users()})
-    return return_value
+    caller, error = _current_caller()
+    if error:
+        return error
+    users = User.get_all_users() if caller.admin else [User.json(caller)]
+    return jsonify({'users': users})
 
 
 def debug():
-    return_value = jsonify({'users': User.get_all_users_debug()})
-    return return_value
+    caller, error = _current_caller()
+    if error:
+        return error
+    users = User.get_all_users_debug() if caller.admin else [User.json_debug(caller)]
+    return jsonify({'users': users})
 
 def me():
     resp = token_validator(request.headers.get('Authorization'))
@@ -43,6 +60,11 @@ def me():
         
 
 def get_by_username(username):
+    caller, error = _current_caller()
+    if error:
+        return error
+    if not caller.admin and caller.username != username:
+        return Response(error_message_helper("User not found"), 404, mimetype="application/json")
     if User.get_user(username):
         return Response(str(User.get_user(username)), 200, mimetype="application/json")
     else:
