@@ -17,6 +17,12 @@ def error_message_helper(msg):
 
 
 def get_all_users():
+    resp = token_validator(request.headers.get('Authorization'))
+    if "error" in resp:
+        return Response(error_message_helper(resp), 401, mimetype="application/json")
+    caller = User.query.filter_by(username=resp['sub']).first()
+    if not (caller and caller.admin):
+        return Response(error_message_helper("Only Admins may list all users!"), 403, mimetype="application/json")
     return_value = jsonify({'users': User.get_all_users()})
     return return_value
 
